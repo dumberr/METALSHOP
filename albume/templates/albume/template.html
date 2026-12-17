@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Albume</title>
+</head>
+<body>
+    <h1>Lista albumelor</h1>
+    <table border="1">
+        <tr>
+            <th>Nume</th>
+            <th>Trupa</th>
+            <th>Pret</th>
+        </tr>
+        {% for album in date %}
+            <tr>
+                <td>{{ album.nume_album }}</td>
+                <td>{{ album.trupa }}</td>
+                <td>{{ album.pret }} lei</td>
+            </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

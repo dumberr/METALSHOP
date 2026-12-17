@@ -6,18 +6,26 @@ from .models import Trupa, CasaDiscuri, GenMuzical, Album, Colectie, PiesaAlbum
 
 from django.utils.html import format_html
 
-#8
-admin.site.site_header = "Administrare Metalshop"
-admin.site.site_title = "Metalshop Admin"
-admin.site.index_title = "Bine ai venit in panoul de administrare Metalshop"
-admin.site.site_url = "/"
-
 #10
 import csv
 
 from django.contrib import admin, messages
 from django.http import HttpResponse
 
+
+#lab6
+from django.contrib.auth.admin import UserAdmin
+
+from .models import CustomUser, Profil, Comanda, ComandaAlbum, Departament, TipMesaj, Angajat, Review, Voucher, ListaFavorite
+
+
+
+
+#8
+admin.site.site_header = "Administrare Metalshop"
+admin.site.site_title = "Metalshop Admin"
+admin.site.index_title = "Bine ai venit in panoul de administrare Metalshop"
+admin.site.site_url = "/"
 
 class TrupaAdmin(admin.ModelAdmin):
     list_display = ("nume_trupa", "tara", "an_infiintare", "activa")
@@ -77,11 +85,12 @@ class AlbumAdmin(admin.ModelAdmin):
     search_help_text = "Cautare dupa numele albumului sau dupa numele trupei."
     
     #4 desc an
-    list_per_page = 5  #6
-
-    list_filter = ("genuri", "casa_discuri", "trupa")
-
     ordering = ("-an_lansare",)
+    
+    #6
+    list_per_page = 5  
+    
+    list_filter = ("genuri", "casa_discuri", "trupa")
     
     #10
     actions = ["export_csv_albume", "seteaza_stoc_zero"] 
@@ -143,3 +152,29 @@ admin.site.register(GenMuzical, GenMuzicalAdmin)
 admin.site.register(Album, AlbumAdmin)
 admin.site.register(Colectie, ColectieAdmin)
 admin.site.register(PiesaAlbum, PiesaAlbumAdmin)
+
+#lab6 
+class CustomUserAdmin(UserAdmin):
+    fieldsets = UserAdmin.fieldsets + (
+        ("Date suplimentare", {
+            "fields": ("telefon", "data_nasterii", "tara")
+        }),
+    )
+
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ("Date suplimentare", {
+            "fields": ("email", "telefon", "data_nasterii", "tara")
+        }),
+    )
+
+
+admin.site.register(CustomUser, CustomUserAdmin)
+admin.site.register(Profil)
+admin.site.register(Comanda)
+admin.site.register(ComandaAlbum)
+admin.site.register(Departament)
+admin.site.register(TipMesaj)
+admin.site.register(Angajat)
+admin.site.register(Review)
+admin.site.register(Voucher)
+admin.site.register(ListaFavorite)

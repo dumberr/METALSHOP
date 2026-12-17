@@ -38,9 +38,9 @@
             <span class="optiune-sortare">
                 {{ eticheta }}
                 <a href="?{{ param_taguri }}sort=a&amp;coloana={{ col }}"
-                   {% if sort == "a" and coloana == col %}class="activ"{% endif %}>▲</a>
+                    {% if sort == "a" and coloana == col %}class="activ"{% endif %}>▲</a>
                 <a href="?{{ param_taguri }}sort=d&amp;coloana={{ col }}"
-                   {% if sort == "d" and coloana == col %}class="activ"{% endif %}>▼</a>
+                    {% if sort == "d" and coloana == col %}class="activ"{% endif %}>▼</a>
             </span>
         {% endfor %}
     </p>
@@ -93,7 +93,7 @@
                 <p>
                     {% for c in album.colectii.all %}
                         <a href="{% url 'categorie' c.nume %}" class="categorie"
-                           style="color: {{ c.culoare }}; border-color: {{ c.culoare }};">
+                            style="color: {{ c.culoare }}; border-color: {{ c.culoare }};">
                             {% if c.sigla %}
                                 <img src="{{ c.sigla.url }}" class="sigla-mica" alt="">
                             {% endif %}

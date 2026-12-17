@@ -1,0 +1,42 @@
+{% extends "albume/baza.html" %}
+
+{% block title %}Profil - Metalshop{% endblock %}
+
+{% block content %}
+    <h1>Profilul meu</h1>
+
+    {# mesajele de confirmare (Curs 5, slide 6) #}
+    {% if messages %}
+        <ul class="mesaje">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {# datele vin din sesiune, nu direct din tabel #}
+    <section>
+        <h2>Date utilizator</h2>
+        <p>Username: {{ date_utilizator.username }}</p>
+        <p>Prenume: {{ date_utilizator.prenume }}</p>
+        <p>Nume: {{ date_utilizator.nume }}</p>
+        <p>Email: {{ date_utilizator.email }}</p>
+        <p>Telefon: {{ date_utilizator.telefon }}</p>
+        <p>Data nasterii: {{ date_utilizator.data_nasterii }}</p>
+        <p>Tara: {{ date_utilizator.tara }}</p>
+    </section>
+
+    {% if date_profil %}
+        <section>
+            <h2>Date profil</h2>
+            <p>Oras: {{ date_profil.oras }}</p>
+            <p>Adresa: {{ date_profil.adresa }}</p>
+            <p>Cod postal: {{ date_profil.cod_postal }}</p>
+        </section>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'schimba_parola' %}">Schimba parola</a> |
+        <a href="{% url 'modifica_date' %}">Modifica datele</a>
+    </p>
+{% endblock %}

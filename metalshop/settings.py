@@ -174,3 +174,6 @@ DEFAULT_FROM_EMAIL = 'Da-Boss <djangorares@gmail.com>'
 STOC_MIN = 5              
 PROD_PER_PAG = 6          
 NR_PRODUSE_CATEGORIE = 3  
+
+#lab6 - model utilizator
+AUTH_USER_MODEL = 'albume.CustomUser'

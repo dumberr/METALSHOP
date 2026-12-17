@@ -5,7 +5,7 @@ from datetime import datetime
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 from django.contrib import messages
 
@@ -443,6 +443,8 @@ def construieste_parametri(sort, coloana, taguri):
     return sir
 
 
+
+
 # functie comuna pentru pagina
 def afiseaza_albume(request, albume, categorie=None):
     eroare = ""
@@ -576,7 +578,7 @@ def detalii_album(request, id):
             "mesaj": f"Albumul cu id-ul {id} nu exista."
         }, status=404)
 
-    # K albume alese aleator din aceleasi categorii
+    # k albume alese aleator din aceleasi categorii
     iduri = Album.objects.filter(colectii__in=album.colectii.all()).values_list("id_album", flat=True)
 
     din_categorie = Album.objects.filter(id_album__in=iduri).exclude(id_album=album.id_album)
@@ -587,3 +589,280 @@ def detalii_album(request, id):
         "din_categorie": din_categorie,
         "stoc_min": settings.STOC_MIN
     })
+    
+
+    
+
+#permisiuni si grupuri (Curs 8)
+PERMISIUNI_VERIFICATE = [
+    ("albume.modifica_pret_album", "modifica_pret_album", "modificarea pretului unui album"),
+    ("albume.ascunde_album", "ascunde_album", "ascunderea unui album"),
+]
+
+
+def verifica_permisiuni(request):
+    accesare = Accesare(
+        request.ip_client,
+        request.build_absolute_uri(),
+        request.GET
+    )
+
+    lista_accesari.append(accesare)
+    print(accesare)
+
+    utiliz = request.user
+    if utiliz.is_authenticated:
+        for permisiune, cod, descriere in PERMISIUNI_VERIFICATE:
+            
+            if utiliz.has_perm(permisiune):
+
+                proprie = utiliz.user_permissions.filter(codename=cod).exists()
+                grupuri = utiliz.groups.filter(permissions__codename=cod)
+
+                if utiliz.is_superuser:
+                    sursa = "este superuser, deci are toate permisiunile"
+                elif proprie and grupuri.exists():
+                    sursa = "permisiune proprie si din grupul " + ", ".join(g.name for g in grupuri)
+                elif proprie:
+                    sursa = "permisiune proprie"
+                else:
+                    sursa = "din grupul " + ", ".join(g.name for g in grupuri)
+
+                messages.success(request, f"Utilizatorul {utiliz.username} are permisiunea de {descriere} ({sursa}).")
+            else:
+                messages.error(request, f"Utilizatorul {utiliz.username} NU are permisiunea de {descriere}.")
+
+    else:
+        messages.warning(request, "Nu sunteti autentificat. Logati-va pentru a verifica permisiunile.")
+
+    return render(request, "albume/permisiuni.html", {
+        "utiliz": utiliz
+    })
+    
+    
+    
+    
+#lab6 - inregistrare
+
+from .forms import CustomUserCreationForm, CustomAuthenticationForm, ModificareDateForm
+
+from .models import Profil
+
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
+
+from django.contrib.auth import login, logout
+
+
+def register_view(request):
+    accesare = Accesare(
+        request.ip_client,
+        request.build_absolute_uri(),
+        request.GET
+    )
+
+    lista_accesari.append(accesare)
+    print(accesare)
+
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('login')
+    else:
+        form = CustomUserCreationForm()
+    return render(request, 'albume/inregistrare.html', {'form': form})
+
+
+#lab6 - login 
+def custom_login_view(request):
+    accesare = Accesare(
+        request.ip_client,
+        request.build_absolute_uri(),
+        request.GET
+    )
+
+    lista_accesari.append(accesare)
+    print(accesare)
+
+    if request.method == 'POST':
+        form = CustomAuthenticationForm(data=request.POST, request=request)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            if not form.cleaned_data.get('ramane_logat'):
+                request.session.set_expiry(0)
+            else:
+                request.session.set_expiry(24*60*60)  # o zi 
+            salveaza_date_sesiune(request, user)
+            return redirect('profil')
+    else:
+        form = CustomAuthenticationForm()
+    return render(request, 'albume/login.html', {'form': form})
+
+
+#lab6 - logout 
+def logout_view(request):
+    logout(request)
+    return redirect('index')
+
+#lab6 - datele utilizatorului memorate in sesiune (Curs 6, slide 42)
+def salveaza_date_sesiune(request, user):
+    request.session['date_utilizator'] = {
+        'username': user.username,
+        'prenume': user.first_name,
+        'nume': user.last_name,
+        'email': user.email,
+        'telefon': user.telefon,
+        'data_nasterii': str(user.data_nasterii),
+        'tara': user.tara,
+    }
+
+    # datele din Profil, doar daca exista inregistrarea
+    try:
+        profil = user.profil
+        request.session['date_profil'] = {
+            'oras': profil.oras,
+            'adresa': profil.adresa,
+            'cod_postal': profil.cod_postal,
+        }
+    except Profil.DoesNotExist:
+        request.session['date_profil'] = None
+
+
+#lab6 - pagina de profil, cu datele luate din sesiune (Curs 6, slide 42)
+def profil_view(request):
+    accesare = Accesare(
+        request.ip_client,
+        request.build_absolute_uri(),
+        request.GET
+    )
+
+    lista_accesari.append(accesare)
+    print(accesare)
+
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    return render(request, 'albume/profil.html', {
+        'date_utilizator': request.session.get('date_utilizator'),
+        'date_profil': request.session.get('date_profil'),
+    })
+
+
+#lab6 - schimbarea parolei (Curs 6, slide 29)
+def change_password_view(request):
+    accesare = Accesare(
+        request.ip_client,
+        request.build_absolute_uri(),
+        request.GET
+    )
+
+    lista_accesari.append(accesare)
+    print(accesare)
+
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    if request.method == 'POST':
+        form = PasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, request.user)
+            messages.success(request, 'Parola a fost actualizata')
+            return redirect('profil')
+        else:
+            messages.error(request, 'Exista erori.')
+    else:
+        form = PasswordChangeForm(user=request.user)
+    return render(request, 'albume/schimba_parola.html', {'form': form})
+
+
+#lab6 - modificarea datelor, inclusiv cele din profil
+def modifica_date_view(request):
+    accesare = Accesare(
+        request.ip_client,
+        request.build_absolute_uri(),
+        request.GET
+    )
+
+    lista_accesari.append(accesare)
+    print(accesare)
+
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    user = request.user
+
+    try:
+        profil = user.profil
+    except Profil.DoesNotExist:
+        profil = None
+
+    if request.method == 'POST':
+        form = ModificareDateForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+
+            oras = form.cleaned_data.get('oras')
+            adresa = form.cleaned_data.get('adresa')
+            cod_postal = form.cleaned_data.get('cod_postal')
+
+            if profil is not None:
+                # exista deja intrarea in Profil: doar o actualizam
+                profil.oras = oras
+                profil.adresa = adresa
+                profil.cod_postal = cod_postal
+                profil.save()
+            elif oras or adresa or cod_postal:
+                # nu exista: o cream acum, doar daca a completat ceva
+                Profil.objects.create(
+                    utilizator=user,
+                    oras=oras,
+                    adresa=adresa,
+                    cod_postal=cod_postal
+                )
+
+            # datele afisate pe profil vin din sesiune, deci le actualizam si acolo
+            user.refresh_from_db()
+            salveaza_date_sesiune(request, user)
+
+            messages.success(request, 'Datele au fost actualizate')
+            return redirect('profil')
+    else:
+        initial = {}
+        if profil is not None:
+            initial = {
+                'oras': profil.oras,
+                'adresa': profil.adresa,
+                'cod_postal': profil.cod_postal,
+            }
+        form = ModificareDateForm(instance=user, initial=initial)
+    return render(request, 'albume/modifica_date.html', {'form': form})
+
+
+
+
+
+#curs10 - generarea unui pdf pe baza unui template
+import os
+from weasyprint import HTML
+
+from django.template.loader import render_to_string
+
+import logging
+logger = logging.getLogger('django')
+
+
+def fisier_pdf(vect_ids):
+    try:
+        cod_html=render_to_string("albume/template.html",
+            {
+                "date":Album.objects.all()
+            })
+        html = HTML(string=cod_html)
+        print(cod_html)
+        html.write_pdf("temp.pdf")
+    except Exception as e:
+        print(f"Eroare: {e}")
+        logger.error("Eroare")

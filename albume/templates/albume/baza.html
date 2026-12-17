@@ -47,6 +47,13 @@
             <li><a href="{% url 'cos_virtual' %}">Coș virtual</a></li>
             <li><a href="{% url 'info' %}">Info</a></li>
             <li><a href="{% url 'log' %}">Log</a></li>
+            {# lab6: logout apare doar cand utilizatorul este logat #}
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'logout' %}">Logout ({{ user.username }})</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}">Login</a></li>
+                <li><a href="{% url 'inregistrare' %}">Inregistrare</a></li>
+            {% endif %}
         </ul>
     </nav>
 </header>

@@ -1,0 +1,40 @@
+{% extends "albume/baza.html" %}
+
+{% block title %}Permisiuni - Metalshop{% endblock %}
+
+{% block content %}
+    <h1>Verificarea permisiunilor</h1>
+
+    {# mesajele trimise din view (Curs 5) #}
+    {% if messages %}
+        <ul class="mesaje">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if utiliz.is_authenticated %}
+        <section>
+            <h2>Utilizatorul {{ utiliz.username }}</h2>
+
+            <p>
+                Grupuri:
+                {% for grup in utiliz.groups.all %}
+                    {{ grup.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    niciun grup
+                {% endfor %}
+            </p>
+
+            <p>
+                Permisiuni proprii:
+                {% for perm in utiliz.user_permissions.all %}
+                    {{ perm.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    nicio permisiune proprie
+                {% endfor %}
+            </p>
+        </section>
+    {% endif %}
+{% endblock %}

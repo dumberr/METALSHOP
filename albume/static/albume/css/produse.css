@@ -169,3 +169,29 @@
         height: auto;
     }
 }
+
+
+/* Mesajele din pagina de permisiuni */
+.mesaje {
+    list-style: none;
+    padding: 0;
+}
+
+.mesaje li {
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.mesaje .success {
+    background-color: #1e6b2e;
+}
+
+.mesaje .error {
+    background-color: #8b0000;
+}
+
+.mesaje .warning {
+    background-color: #7a5a00;
+}
